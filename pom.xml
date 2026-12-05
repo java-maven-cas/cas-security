@@ -40,6 +40,19 @@
             <version>11</version>
             <optional>true</optional>
         </dependency>
+        <!-- User Management screen (from integsys): icons, and the screen utilities' PDF preview -->
+        <dependency>
+            <groupId>de.jensd</groupId>
+            <artifactId>fontawesomefx</artifactId>
+            <version>8.9</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>2.0.29</version>
+            <optional>true</optional>
+        </dependency>
 
         <!-- Tests -->
         <dependency>
