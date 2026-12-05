@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>ph.com.guanzongroup</groupId>
     <artifactId>cas-security</artifactId>
-    <version>0.2-SNAPSHOT</version>
+    <version>0.3-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>cas-security</name>
     <description>User access: what each user and position may open and do in cas-app (ph.com.guanzongroup.cas.security).</description>
@@ -17,9 +17,9 @@
     <dependencies>
         <!-- AccessRights / AccessRules and the screen contract -->
         <dependency>
-            <groupId>org.guanzon</groupId>
+            <groupId>ph.com.guanzongroup</groupId>
             <artifactId>appdriver-agent</artifactId>
-            <version>0.2-SNAPSHOT</version>
+            <version>0.3-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.googlecode.json-simple</groupId>

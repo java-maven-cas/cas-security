@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
-import org.guanzon.appdriver.agent.security.AccessRules;
+import ph.com.guanzongroup.appdriver.agent.security.AccessRules;
 import org.junit.Test;
 
 /** The order of the access rules (appdriver-agent's AccessRules). */

@@ -5,8 +5,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ServiceLoader;
-import org.guanzon.appdriver.agent.screen.ScreenEntry;
-import org.guanzon.appdriver.agent.screen.ScreenProvider;
+import ph.com.guanzongroup.appdriver.agent.screen.ScreenEntry;
+import ph.com.guanzongroup.appdriver.agent.screen.ScreenProvider;
 import org.junit.Test;
 
 public class SecurityScreensTest {
@@ -39,7 +39,7 @@ public class SecurityScreensTest {
         String lsSource = new String(java.nio.file.Files.readAllBytes(loFile.toPath()), "UTF-8");
         ScreenEntry loEntry = new SecurityScreens().getScreens().get(1);
         java.util.Set<String> laDeclared = new java.util.TreeSet<>();
-        for (org.guanzon.appdriver.agent.screen.ScreenAction action : loEntry.getActions()) {
+        for (ph.com.guanzongroup.appdriver.agent.screen.ScreenAction action : loEntry.getActions()) {
             laDeclared.add(action.getKey());
         }
         java.util.Set<String> laUsed = new java.util.TreeSet<>();
