@@ -118,6 +118,9 @@ public class UserManagement_Controller implements Initializable, ScreenInterface
     private CheckBox chbAllowLock,chbAllowView, chbLockStatus;
     @FXML
     private PasswordField pfPassword;
+    /** The access panel (UserAccessTab.fxml, beside the account fields): User Access merged in (owner, 2026-12-08). */
+    @FXML
+    private UserAccessTabController accessTabController;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -125,6 +128,7 @@ public class UserManagement_Controller implements Initializable, ScreenInterface
         poJSON = new JSONObject();
         
         initObject();
+        accessTabController.setApplicationDriver(oApp);
         initLoadTable();
         initTextFields();
         initCheckBox();
@@ -168,7 +172,8 @@ public class UserManagement_Controller implements Initializable, ScreenInterface
     /** cas-app asks before closing the tab or switching while a transaction is new or being edited. */
     @Override
     public boolean hasUnsavedChanges() {
-        return pnEditMode == EditMode.ADDNEW || pnEditMode == EditMode.UPDATE;
+        return pnEditMode == EditMode.ADDNEW || pnEditMode == EditMode.UPDATE
+                || accessTabController != null && accessTabController.hasUnsavedChanges();
     }
 
     @Override
@@ -255,6 +260,20 @@ public class UserManagement_Controller implements Initializable, ScreenInterface
         chbAllowLock.setSelected(poSysUser.getModel().getAllowLock());
         chbAllowView.setSelected(poSysUser.getModel().getAllowView());
         chbLockStatus.setSelected("1".equals(poSysUser.getModel().getLockStatus()));
+        syncAccessTab();
+    }
+
+    /** The access panel follows the opened user: a saved user's access, nothing for a new one. */
+    private void syncAccessTab() {
+        if (accessTabController == null) {
+            return;
+        }
+        String lsUserId = poSysUser.getModel().getUserId();
+        if (poSysUser.getEditMode() == EditMode.ADDNEW || lsUserId == null || lsUserId.isEmpty()) {
+            accessTabController.clearUser("Save the new user, then open it (Browse) to set its access.");
+        } else {
+            accessTabController.showUser(lsUserId);
+        }
     }
 
 
@@ -461,6 +480,10 @@ public class UserManagement_Controller implements Initializable, ScreenInterface
             
             switch (event.getCode()) {
                 case TAB:
+                    //JDK 21: SetNextFocus fires a Tab key press on this field; refiring it here looped until a StackOverflowError.
+                    //Let JavaFX move the focus as for any Tab.
+                    pbEntered = true;
+                    break;
                 case ENTER:
                     pbEntered = true;
                     CommonUtils.SetNextFocus(txtField);
@@ -588,6 +611,9 @@ public class UserManagement_Controller implements Initializable, ScreenInterface
         cmbUserType.getSelectionModel().select(-1);
         cmbUserLevel.getSelectionModel().select(-1);
         lblStatus.setText("UNKNOWN");
+        if (accessTabController != null) {
+            accessTabController.clearUser(null);
+        }
     }
 
     public void initMainGrid() {

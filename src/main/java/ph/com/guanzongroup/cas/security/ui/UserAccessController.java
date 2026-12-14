@@ -4,22 +4,14 @@ import java.net.URL;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javafx.beans.property.ReadOnlyObjectWrapper;
-import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
-import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.control.TreeItem;
-import javafx.scene.control.TreeTableCell;
 import javafx.scene.control.TreeTableColumn;
-import javafx.scene.control.TreeTableRow;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.AnchorPane;
@@ -36,18 +28,21 @@ import ph.com.guanzongroup.cas.security.controller.UserAccessEditor;
 
 /**
  * User Access: what a user, or a position, may open (menu items) and do
- * (screen buttons). The rules are in {@link UserAccessEditor}.
+ * (screen buttons). The rules are in {@link UserAccessEditor}; the tree is
+ * {@link AccessTree}. cas-app's menu opens it as Position Access
+ * ({@link PositionAccessController}); a user's access is edited in User
+ * Manager's access panel.
  */
 public class UserAccessController implements Initializable, ScreenInterface {
 
     private static final Logger LOG = Logger.getLogger(UserAccessController.class.getName());
-    private static final String TITLE = "User Access";
 
     private GRiderCAS poApp;
     private Runnable poOnClose;
     private AccessRights poRights;
     private UserAccessEditor poEditor;
     private AccessStore poStore;
+    private AccessTree poTree;
     private boolean pbSwitching;
 
     @FXML
@@ -66,6 +61,15 @@ public class UserAccessController implements Initializable, ScreenInterface {
     private TreeTableColumn<AccessItem, String> colItem, colSource;
     @FXML
     private TreeTableColumn<AccessItem, AccessItem> colAllowed;
+
+    /** Position defaults only (no Users switch); see {@link PositionAccessController}. */
+    protected boolean isPositionsOnly() {
+        return false;
+    }
+
+    private String title() {
+        return isPositionsOnly() ? "Position Access" : "User Access";
+    }
 
     @Override
     public void setGRider(GRiderCAS foValue) {
@@ -100,6 +104,7 @@ public class UserAccessController implements Initializable, ScreenInterface {
         poRights = AccessRights.of(poApp);
         poStore = new AccessStore(poApp);
         poEditor = new UserAccessEditor(poStore, poRights);
+        lblTitle.setText(title());
 
         ToggleGroup loMode = new ToggleGroup();
         btnUsers.setToggleGroup(loMode);
@@ -116,8 +121,24 @@ public class UserAccessController implements Initializable, ScreenInterface {
         });
         btnPositions.setVisible(poEditor.canEditPositions());
         btnPositions.setManaged(poEditor.canEditPositions());
+        if (isPositionsOnly()) {
+            pbSwitching = true;
+            try {
+                btnPositions.setSelected(true);
+            } finally {
+                pbSwitching = false;
+            }
+            btnUsers.setVisible(false);
+            btnUsers.setManaged(false);
+            btnPositions.setVisible(false); //the only mode: no switch to show
+            btnPositions.setManaged(false);
+            tfSearch.setPromptText("Position ID or name");
+        }
 
-        initTree();
+        poTree = new AccessTree(ttvAccess, colItem, colAllowed, colSource, poEditor,
+                lsMessage -> ShowMessageFX.Warning(lsMessage, title(), null),
+                lsMessage -> ShowMessageFX.Information(lsMessage, title(), null),
+                this::refresh);
         tfSearch.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.F3) {
                 search();
@@ -125,9 +146,9 @@ public class UserAccessController implements Initializable, ScreenInterface {
             }
         });
         btnSearch.setOnAction(e -> search());
-        tfFilter.textProperty().addListener((o, ov, nv) -> showTree());
-        btnExpand.setOnAction(e -> expand(ttvAccess.getRoot(), true));
-        btnCollapse.setOnAction(e -> expand(ttvAccess.getRoot(), false));
+        tfFilter.textProperty().addListener((o, ov, nv) -> poTree.show(nv));
+        btnExpand.setOnAction(e -> poTree.expand(true));
+        btnCollapse.setOnAction(e -> poTree.expand(false));
         btnSave.setOnAction(e -> save());
         btnUndo.setOnAction(e -> {
             poEditor.undo();
@@ -144,13 +165,17 @@ public class UserAccessController implements Initializable, ScreenInterface {
             lockScreen("Only a system administrator or a department head can change user access.");
             return;
         }
+        if (isPositionsOnly() && !poEditor.canEditPositions()) {
+            lockScreen("Only a system administrator can change position defaults.");
+            return;
+        }
         try {
             poEditor.loadTree();
         } catch (Exception ex) {
             LOG.log(Level.SEVERE, "Unable to load the menu.", ex);
-            ShowMessageFX.Error(MiscUtil.getException(ex), TITLE, "Unable to load the menu.");
+            ShowMessageFX.Error(MiscUtil.getException(ex), title(), "Unable to load the menu.");
         }
-        showTree();
+        poTree.show(tfFilter.getText());
         refresh();
     }
 
@@ -203,167 +228,21 @@ public class UserAccessController implements Initializable, ScreenInterface {
                 lsMessage = poEditor.openPosition(lsPosition);
             }
             if (lsMessage != null) {
-                ShowMessageFX.Warning(lsMessage, TITLE, null);
+                ShowMessageFX.Warning(lsMessage, title(), null);
                 return;
             }
             AccessSubject loSubject = poEditor.getSubject();
             tfSearch.setText(loSubject.getId());
         } catch (Exception ex) {
             LOG.log(Level.SEVERE, "Unable to open the access settings.", ex);
-            ShowMessageFX.Error(MiscUtil.getException(ex), TITLE, "Unable to open the access settings.");
+            ShowMessageFX.Error(MiscUtil.getException(ex), title(), "Unable to open the access settings.");
         }
         refresh();
     }
 
     private boolean confirmDiscard() {
         return !poEditor.hasChanges()
-                || ShowMessageFX.YesNo("The access settings have unsaved changes. Discard them?", TITLE, null);
-    }
-
-    // =====================================================================
-    // Tree
-    // =====================================================================
-    private void initTree() {
-        colItem.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getValue().getLabel()));
-        colItem.setCellFactory(c -> new TreeTableCell<AccessItem, String>() {
-            @Override
-            protected void updateItem(String fsText, boolean fbEmpty) {
-                super.updateItem(fsText, fbEmpty);
-                AccessItem loItem = fbEmpty || getTreeTableRow() == null ? null : getTreeTableRow().getItem();
-                setText(fbEmpty ? null : fsText);
-                if (loItem == null) {
-                    setStyle("");
-                } else if (loItem.isGroup()) {
-                    setStyle("-fx-font-weight: bold;");
-                } else if (loItem.isAction()) {
-                    setStyle("-fx-text-fill: #444444; -fx-font-style: italic;");
-                } else {
-                    setStyle("");
-                }
-            }
-        });
-
-        colAllowed.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getValue()));
-        colAllowed.setCellFactory(c -> new AllowedCell());
-
-        colSource.setCellValueFactory(c -> new ReadOnlyStringWrapper(poEditor.sourceOf(c.getValue().getValue())));
-
-        ttvAccess.setRowFactory(tv -> {
-            TreeTableRow<AccessItem> loRow = new TreeTableRow<>();
-            MenuItem loAllow = new MenuItem("Allow all under this");
-            MenuItem loDeny = new MenuItem("Deny all under this");
-            loAllow.setOnAction(e -> setAll(loRow.getItem(), true));
-            loDeny.setOnAction(e -> setAll(loRow.getItem(), false));
-            ContextMenu loMenu = new ContextMenu(loAllow, loDeny);
-            loRow.itemProperty().addListener((o, ov, nv) ->
-                    loRow.setContextMenu(nv != null && !nv.isAction() ? loMenu : null));
-            return loRow;
-        });
-        ttvAccess.setOnKeyPressed(e -> {
-            TreeItem<AccessItem> loSelected = ttvAccess.getSelectionModel().getSelectedItem();
-            if (e.getCode() == KeyCode.SPACE && loSelected != null && !loSelected.getValue().isGroup()) {
-                toggle(loSelected.getValue());
-                e.consume();
-            }
-        });
-    }
-
-    /** Check box for items, "n of m" for groups. */
-    private final class AllowedCell extends TreeTableCell<AccessItem, AccessItem> {
-
-        private final CheckBox poCheck = new CheckBox();
-
-        AllowedCell() {
-            poCheck.setOnAction(e -> {
-                AccessItem loItem = getItem();
-                if (loItem != null) {
-                    toggle(loItem);
-                }
-            });
-        }
-
-        @Override
-        protected void updateItem(AccessItem foItem, boolean fbEmpty) {
-            super.updateItem(foItem, fbEmpty);
-            if (fbEmpty || foItem == null) {
-                setGraphic(null);
-                setText(null);
-                return;
-            }
-            if (foItem.isGroup()) {
-                setGraphic(null);
-                if (poEditor.getMode() == UserAccessEditor.Mode.NONE) {
-                    setText(null);
-                } else {
-                    int[] laCount = poEditor.count(foItem);
-                    setText(laCount[0] + " of " + laCount[1]);
-                }
-                return;
-            }
-            setText(null);
-            poCheck.setSelected(poEditor.isAllowed(foItem));
-            poCheck.setDisable(!poEditor.isEditable(foItem));
-            setGraphic(poCheck);
-        }
-    }
-
-    private void toggle(AccessItem foItem) {
-        String lsMessage = poEditor.toggle(foItem);
-        if (lsMessage != null) {
-            ShowMessageFX.Warning(lsMessage, TITLE, null);
-        }
-        refresh();
-    }
-
-    private void setAll(AccessItem foItem, boolean fbAllowed) {
-        if (foItem == null || poEditor.getMode() == UserAccessEditor.Mode.NONE) {
-            return;
-        }
-        int lnRefused = poEditor.setAll(foItem, fbAllowed);
-        if (lnRefused > 0) {
-            ShowMessageFX.Information(lnRefused + " item(s) could not be changed: you can only give access that you have yourself.",
-                    TITLE, null);
-        }
-        refresh();
-    }
-
-    /** Builds the tree, keeping only rows that match the filter (and their parents). */
-    private void showTree() {
-        String lsFilter = tfFilter.getText() == null ? "" : tfFilter.getText().trim().toLowerCase();
-        TreeItem<AccessItem> loRoot = new TreeItem<>(new AccessItem(AccessItem.Kind.GROUP, null, "", "Menu", null));
-        for (AccessItem loItem : poEditor.getTree()) {
-            TreeItem<AccessItem> loNode = node(loItem, lsFilter);
-            if (loNode != null) {
-                loRoot.getChildren().add(loNode);
-            }
-        }
-        loRoot.setExpanded(true);
-        ttvAccess.setRoot(loRoot);
-        if (!lsFilter.isEmpty()) {
-            expand(loRoot, true);
-        }
-    }
-
-    private TreeItem<AccessItem> node(AccessItem foItem, String fsFilter) {
-        TreeItem<AccessItem> loNode = new TreeItem<>(foItem);
-        boolean lbMatch = fsFilter.isEmpty() || foItem.getLabel().toLowerCase().contains(fsFilter);
-        for (AccessItem loChild : foItem.getChildren()) {
-            TreeItem<AccessItem> loChildNode = node(loChild, lbMatch ? "" : fsFilter);
-            if (loChildNode != null) {
-                loNode.getChildren().add(loChildNode);
-            }
-        }
-        return lbMatch || !loNode.getChildren().isEmpty() ? loNode : null;
-    }
-
-    private static void expand(TreeItem<AccessItem> foNode, boolean fbExpand) {
-        if (foNode == null) {
-            return;
-        }
-        for (TreeItem<AccessItem> loChild : foNode.getChildren()) {
-            loChild.setExpanded(fbExpand);
-            expand(loChild, fbExpand);
-        }
+                || ShowMessageFX.YesNo("The access settings have unsaved changes. Discard them?", title(), null);
     }
 
     // =====================================================================
@@ -378,10 +257,10 @@ public class UserAccessController implements Initializable, ScreenInterface {
             AccessRights.invalidate(poApp);
             ShowMessageFX.Information(poEditor.getMode() == UserAccessEditor.Mode.POSITION
                     ? "Position defaults saved. Users of this position get them at their next sign-in."
-                    : "User access saved. The user gets it at their next sign-in.", TITLE, null);
+                    : "User access saved. The user gets it at their next sign-in.", title(), null);
         } catch (Exception ex) {
             LOG.log(Level.SEVERE, "Unable to save the access settings.", ex);
-            ShowMessageFX.Error(MiscUtil.getException(ex), TITLE, "Unable to save the access settings.");
+            ShowMessageFX.Error(MiscUtil.getException(ex), title(), "Unable to save the access settings.");
         }
         refresh();
     }
@@ -393,7 +272,7 @@ public class UserAccessController implements Initializable, ScreenInterface {
         String lsQuestion = poEditor.getMode() == UserAccessEditor.Mode.USER
                 ? "Remove all of this user's own settings? The user goes back to the position default (after Save)."
                 : "Clear this position's list? Its users will see no menu items unless they have their own settings (after Save).";
-        if (ShowMessageFX.YesNo(lsQuestion, TITLE, null)) {
+        if (ShowMessageFX.YesNo(lsQuestion, title(), null)) {
             poEditor.resetToDefault();
             refresh();
         }
@@ -408,7 +287,9 @@ public class UserAccessController implements Initializable, ScreenInterface {
     }
 
     private void refresh() {
-        ttvAccess.refresh();
+        if (poTree != null) {
+            poTree.refresh();
+        }
         UserAccessEditor.Mode loMode = poEditor.getMode();
         AccessSubject loSubject = poEditor.getSubject();
         if (loMode == UserAccessEditor.Mode.USER) {
@@ -425,13 +306,13 @@ public class UserAccessController implements Initializable, ScreenInterface {
         btnSave.setDisable(!lbChanged);
         btnUndo.setDisable(!lbChanged);
         btnReset.setDisable(!lbOpen);
-        if (poRights.isLoaded() && poEditor.canEdit()) {
+        if (poRights.isLoaded() && poEditor.canEdit() && (!isPositionsOnly() || poEditor.canEditPositions())) {
             lblStatus.setText(!lbOpen ? (btnUsers.isSelected() ? "Search for a user." : "Search for a position.")
                     : lbChanged ? "Unsaved changes." : "No changes.");
         }
     }
 
-    private static String blank(String fsValue, String fsIfBlank) {
+    static String blank(String fsValue, String fsIfBlank) {
         return fsValue == null || fsValue.isEmpty() ? fsIfBlank : fsValue;
     }
 }
