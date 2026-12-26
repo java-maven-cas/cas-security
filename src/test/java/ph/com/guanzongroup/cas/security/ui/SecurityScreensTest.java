@@ -5,8 +5,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ServiceLoader;
-import org.guanzon.appdriver.agent.screen.ScreenEntry;
-import org.guanzon.appdriver.agent.screen.ScreenProvider;
+import ph.com.guanzongroup.appdriver.agent.screen.ScreenEntry;
+import ph.com.guanzongroup.appdriver.agent.screen.ScreenProvider;
 import org.junit.Test;
 
 public class SecurityScreensTest {
@@ -24,13 +24,34 @@ public class SecurityScreensTest {
     public void everyScreenHasItsFxml() {
         SecurityScreens screens = new SecurityScreens();
         assertEquals("cas-security", screens.getModule());
-        assertEquals(2, screens.getScreens().size());
+        assertEquals(4, screens.getScreens().size());
         for (ScreenEntry entry : screens.getScreens()) {
             assertNotNull(entry.getFxml(), SecurityScreens.class.getResource(entry.getFxml()));
         }
         assertNotNull(SecurityScreens.class.getResource("/ph/com/guanzongroup/cas/security/css/StyleSheet.css"));
     }
 
+    /** User Access merged into User Manager (access panel); position defaults in Position Access (owner, 2026-12-08). */
+    @Test
+    public void userManagerHasTheAccessTabAndPositionAccessIsRegistered() throws Exception {
+        String lsFxml = new String(SecurityScreens.class.getResourceAsStream("/ph/com/guanzongroup/cas/security/ui/UserManagement.fxml").readAllBytes(), "UTF-8");
+        assertTrue(lsFxml.contains("<fx:include fx:id=\"accessTab\" source=\"UserAccessTab.fxml\"/>"));
+        assertNotNull(SecurityScreens.class.getResource("/ph/com/guanzongroup/cas/security/ui/UserAccessTab.fxml"));
+        String lsTab = new String(SecurityScreens.class.getResourceAsStream("/ph/com/guanzongroup/cas/security/ui/UserAccessTab.fxml").readAllBytes(), "UTF-8");
+        assertTrue(lsTab.contains("fx:controller=\"" + UserAccessTabController.class.getName() + "\""));
+        //the field FXMLLoader fills for fx:id="accessTab" is accessTabController
+        assertEquals(UserAccessTabController.class,
+                UserManagement_Controller.class.getDeclaredField("accessTabController").getType());
+        ScreenEntry loPositions = null;
+        for (ScreenEntry loEntry : new SecurityScreens().getScreens()) {
+            if (loEntry.getKeys().contains(SecurityScreens.POSITION_ACCESS)) {
+                loPositions = loEntry;
+            }
+        }
+        assertNotNull(loPositions);
+        assertEquals(PositionAccessController.class, loPositions.getControllerClass());
+        assertTrue(new PositionAccessController().isPositionsOnly());
+    }
     @Test
     public void userManagementHidesTheDeclaredActions() throws Exception {
         java.io.File loFile = new java.io.File(System.getProperty("sec.src", "src/main/java"),
@@ -39,7 +60,7 @@ public class SecurityScreensTest {
         String lsSource = new String(java.nio.file.Files.readAllBytes(loFile.toPath()), "UTF-8");
         ScreenEntry loEntry = new SecurityScreens().getScreens().get(1);
         java.util.Set<String> laDeclared = new java.util.TreeSet<>();
-        for (org.guanzon.appdriver.agent.screen.ScreenAction action : loEntry.getActions()) {
+        for (ph.com.guanzongroup.appdriver.agent.screen.ScreenAction action : loEntry.getActions()) {
             laDeclared.add(action.getKey());
         }
         java.util.Set<String> laUsed = new java.util.TreeSet<>();

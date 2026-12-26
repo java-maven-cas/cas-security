@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?>
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TreeView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Menu Maintenance (owner 2026-12-08): the CAS menu, its groups and screens, and who sees them by default.
+     Left: the menu tree. Right: the item, and for a screen where it shows (industry / category). -->
+<AnchorPane fx:id="AnchorMain" minWidth="1100.0" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1">
+    <children>
+        <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <center>
+                <HBox spacing="8.0" styleClass="screen-body">
+                    <padding>
+                        <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+                    </padding>
+                    <children>
+                        <VBox minWidth="300.0" prefWidth="360.0" spacing="6.0" styleClass="screen-card">
+                            <padding>
+                                <Insets bottom="8.0" left="8.0" right="8.0" top="6.0" />
+                            </padding>
+                            <children>
+                                <Label maxWidth="1.7976931348623157E308" styleClass="section-title" text="Menu" />
+                                <TextField fx:id="tfFilter" promptText="Find a menu item" />
+                                <TreeView fx:id="tvMenu" showRoot="false" VBox.vgrow="ALWAYS" />
+                                <CheckBox fx:id="chkShowInactive" mnemonicParsing="false" text="Show inactive items" />
+                            </children>
+                        </VBox>
+                        <VBox spacing="6.0" styleClass="screen-card" HBox.hgrow="ALWAYS">
+                            <padding>
+                                <Insets bottom="8.0" left="8.0" right="8.0" top="6.0" />
+                            </padding>
+                            <children>
+                                <Label maxWidth="1.7976931348623157E308" styleClass="section-title" text="Menu item" />
+                                <GridPane hgap="8.0" vgap="4.0">
+                                    <columnConstraints>
+                                        <ColumnConstraints halignment="RIGHT" minWidth="130.0" prefWidth="130.0" />
+                                        <ColumnConstraints hgrow="ALWAYS" minWidth="200.0" />
+                                        <ColumnConstraints halignment="RIGHT" minWidth="110.0" prefWidth="110.0" />
+                                        <ColumnConstraints hgrow="ALWAYS" minWidth="160.0" />
+                                    </columnConstraints>
+                                    <rowConstraints>
+                                        <RowConstraints prefHeight="28.0" />
+                                        <RowConstraints prefHeight="28.0" />
+                                        <RowConstraints prefHeight="28.0" />
+                                        <RowConstraints prefHeight="28.0" />
+                                        <RowConstraints prefHeight="28.0" />
+                                        <RowConstraints minHeight="28.0" />
+                                        <RowConstraints prefHeight="28.0" />
+                                    </rowConstraints>
+                                    <children>
+                                        <Label text="Code" />
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0" GridPane.columnIndex="1">
+                                            <children>
+                                                <TextField fx:id="tfCode" prefWidth="140.0" />
+                                                <Label fx:id="lblCodeHint" styleClass="footer-source" text="" />
+                                            </children>
+                                        </HBox>
+                                        <Label text="Status" GridPane.columnIndex="2" />
+                                        <Label fx:id="lblStatus" alignment="CENTER" minWidth="120.0" prefWidth="120.0" styleClass="status-box" text="" GridPane.columnIndex="3" />
+                                        <Label text="Name in the menu" GridPane.rowIndex="1" />
+                                        <TextField fx:id="tfName" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                        <Label text="Order" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                        <TextField fx:id="tfOrder" maxWidth="80.0" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                                        <Label text="Description" GridPane.rowIndex="2" />
+                                        <TextField fx:id="tfDescription" promptText="Tab title of the screen (blank: the name)" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="2" />
+                                        <Label text="Under group" GridPane.rowIndex="3" />
+                                        <ComboBox fx:id="cbParent" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                                        <Label text="Module" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                                        <ComboBox fx:id="cbModule" maxWidth="1.7976931348623157E308" GridPane.columnIndex="3" GridPane.rowIndex="3" />
+                                        <Label text="Type" GridPane.rowIndex="4" />
+                                        <HBox alignment="CENTER_LEFT" spacing="16.0" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="4">
+                                            <children>
+                                                <RadioButton fx:id="rbGroup" mnemonicParsing="false" text="Group (holds other items)" />
+                                                <RadioButton fx:id="rbScreen" mnemonicParsing="false" text="Screen (opens a screen)" />
+                                            </children>
+                                        </HBox>
+                                        <Label text="Who sees it by default" wrapText="true" GridPane.rowIndex="5" />
+                                        <FlowPane fx:id="fpLevels" hgap="14.0" vgap="4.0" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="5">
+                                            <children>
+                                                <CheckBox fx:id="chkEncoder" mnemonicParsing="false" text="Encoder" />
+                                                <CheckBox fx:id="chkSupervisor" mnemonicParsing="false" text="Supervisor" />
+                                                <CheckBox fx:id="chkBranchManager" mnemonicParsing="false" text="Branch Manager" />
+                                                <CheckBox fx:id="chkAreaManager" mnemonicParsing="false" text="Area Manager" />
+                                                <CheckBox fx:id="chkDepartmentManager" mnemonicParsing="false" text="Department Manager" />
+                                                <CheckBox fx:id="chkAudit" mnemonicParsing="false" text="Audit" />
+                                            </children>
+                                        </FlowPane>
+                                        <Label text="Remarks" GridPane.rowIndex="6" />
+                                        <TextField fx:id="tfRemarks" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="6" />
+                                    </children>
+                                </GridPane>
+                                <Label fx:id="lblLevelsNote" styleClass="footer-source" text="System administrators always see every item. Position Access and a user's own access settings override these defaults." wrapText="true" />
+                                <VBox fx:id="vbPlaces" spacing="6.0" VBox.vgrow="ALWAYS">
+                                    <children>
+                                        <Label maxWidth="1.7976931348623157E308" styleClass="section-title" text="Where the screen shows (industry and category)" />
+                                        <TableView fx:id="tblPlaces" minHeight="120.0" VBox.vgrow="ALWAYS">
+                                            <columns>
+                                                <TableColumn fx:id="colIndustry" prefWidth="170.0" sortable="false" text="Industry" />
+                                                <TableColumn fx:id="colCategory" prefWidth="170.0" sortable="false" text="Category" />
+                                                <TableColumn fx:id="colScreen" prefWidth="330.0" sortable="false" text="Screen" />
+                                                <TableColumn fx:id="colPlaceLevels" prefWidth="200.0" sortable="false" text="Who sees it" />
+                                                <TableColumn fx:id="colPlaceStatus" prefWidth="80.0" sortable="false" text="Status" />
+                                            </columns>
+                                        </TableView>
+                                        <GridPane fx:id="gpPlace" hgap="8.0" vgap="4.0">
+                                            <columnConstraints>
+                                                <ColumnConstraints halignment="RIGHT" minWidth="130.0" prefWidth="130.0" />
+                                                <ColumnConstraints hgrow="ALWAYS" minWidth="200.0" />
+                                                <ColumnConstraints halignment="RIGHT" minWidth="110.0" prefWidth="110.0" />
+                                                <ColumnConstraints hgrow="ALWAYS" minWidth="160.0" />
+                                            </columnConstraints>
+                                            <rowConstraints>
+                                                <RowConstraints prefHeight="28.0" />
+                                                <RowConstraints prefHeight="28.0" />
+                                                <RowConstraints minHeight="28.0" />
+                                                <RowConstraints prefHeight="32.0" />
+                                            </rowConstraints>
+                                            <children>
+                                                <Label text="Industry" />
+                                                <ComboBox fx:id="cbPlaceIndustry" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" />
+                                                <Label text="Category" GridPane.columnIndex="2" />
+                                                <ComboBox fx:id="cbPlaceCategory" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="3" />
+                                                <Label text="Screen" GridPane.rowIndex="1" />
+                                                <ComboBox fx:id="cbPlaceScreen" editable="true" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="1" />
+                                                <CheckBox fx:id="chkOwnLevels" mnemonicParsing="false" text="Own levels" GridPane.rowIndex="2" />
+                                                <FlowPane fx:id="fpPlaceLevels" hgap="14.0" vgap="4.0" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="2">
+                                                    <children>
+                                                        <CheckBox fx:id="chkPlaceEncoder" mnemonicParsing="false" text="Encoder" />
+                                                        <CheckBox fx:id="chkPlaceSupervisor" mnemonicParsing="false" text="Supervisor" />
+                                                        <CheckBox fx:id="chkPlaceBranchManager" mnemonicParsing="false" text="Branch Manager" />
+                                                        <CheckBox fx:id="chkPlaceAreaManager" mnemonicParsing="false" text="Area Manager" />
+                                                        <CheckBox fx:id="chkPlaceDepartmentManager" mnemonicParsing="false" text="Department Manager" />
+                                                        <CheckBox fx:id="chkPlaceAudit" mnemonicParsing="false" text="Audit" />
+                                                    </children>
+                                                </FlowPane>
+                                                <HBox alignment="CENTER_LEFT" spacing="8.0" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="3">
+                                                    <children>
+                                                        <Button fx:id="btnPlaceAdd" mnemonicParsing="false" text="Add as new row" />
+                                                        <Button fx:id="btnPlaceApply" mnemonicParsing="false" text="Apply to selected row" />
+                                                        <Button fx:id="btnPlaceStatus" mnemonicParsing="false" text="Deactivate row" />
+                                                        <Label fx:id="lblPlaceHint" styleClass="footer-source" text="" wrapText="true" />
+                                                    </children>
+                                                </HBox>
+                                            </children>
+                                        </GridPane>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+            </center>
+            <bottom>
+                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="screen-footer" BorderPane.alignment="CENTER">
+                    <children>
+                        <Label fx:id="lblSource" styleClass="footer-source" text="" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnNew" mnemonicParsing="false" styleClass="button_process" text="New">
+                            <graphic>
+                                <FontAwesomeIconView glyphName="PLUS" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnUpdate" mnemonicParsing="false" styleClass="button_process" text="Update">
+                            <graphic>
+                                <FontAwesomeIconView glyphName="PENCIL" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnActivate" mnemonicParsing="false" styleClass="button_process" text="Deactivate">
+                            <graphic>
+                                <FontAwesomeIconView glyphName="POWER_OFF" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnSave" mnemonicParsing="false" styleClass="button_process" text="Save">
+                            <graphic>
+                                <FontAwesomeIconView glyphName="SAVE" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnCancel" mnemonicParsing="false" styleClass="button_process" text="Cancel">
+                            <graphic>
+                                <FontAwesomeIconView glyphName="UNDO" />
+                            </graphic>
+                        </Button>
+                        <Region styleClass="footer-divider" />
+                        <Button fx:id="btnClose" mnemonicParsing="false" styleClass="button_process" text="Close">
+                            <graphic>
+                                <FontAwesomeIconView glyphName="TIMES" />
+                            </graphic>
+                        </Button>
+                    </children>
+                </HBox>
+            </bottom>
+        </BorderPane>
+    </children>
+    <stylesheets>
+        <URL value="@../css/StyleSheet.css" />
+        <URL value="@../css/Tables.css" />
+    </stylesheets>
+</AnchorPane>

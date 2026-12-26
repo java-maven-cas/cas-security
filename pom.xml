@@ -3,23 +3,22 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>ph.com.guanzongroup</groupId>
     <artifactId>cas-security</artifactId>
-    <version>0.2-SNAPSHOT</version>
+    <version>0.3-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>cas-security</name>
     <description>User access: what each user and position may open and do in cas-app (ph.com.guanzongroup.cas.security).</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
+        <maven.compiler.release>21</maven.compiler.release>
     </properties>
 
     <dependencies>
         <!-- AccessRights / AccessRules and the screen contract -->
         <dependency>
-            <groupId>org.guanzon</groupId>
+            <groupId>ph.com.guanzongroup</groupId>
             <artifactId>appdriver-agent</artifactId>
-            <version>0.2-SNAPSHOT</version>
+            <version>0.3-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.googlecode.json-simple</groupId>
@@ -31,20 +30,20 @@
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
-            <version>11</version>
+            <version>21.0.5</version>
             <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
-            <version>11</version>
+            <version>21.0.5</version>
             <optional>true</optional>
         </dependency>
         <!-- User Management screen (from integsys): icons, and the screen utilities' PDF preview -->
         <dependency>
             <groupId>de.jensd</groupId>
-            <artifactId>fontawesomefx</artifactId>
-            <version>8.9</version>
+            <artifactId>fontawesomefx-fontawesome</artifactId>
+            <version>4.7.0-9.1.2</version>
             <optional>true</optional>
         </dependency>
         <dependency>
@@ -77,4 +76,30 @@
             </plugin>
         </plugins>
     </build>
+    <developers>
+        <developer>
+            <name>Rex S. Adversalo</name>
+            <email>rsadversalo@guanzongroup.com.ph</email>
+            <organization>Guanzon Group of Companies</organization>
+        </developer>
+           
+        <developer>
+            <name>Marlon A. Sayson</name>
+            <email>masayson@guanzongroup.com.ph</email>
+            <organization>Guanzon Group of Companies</organization>
+        </developer>
+        
+        <developer>    
+            <name>Michael T. Cuison</name>
+            <email>mtcuison@guanzongroup.com.ph</email>
+            <organization>Guanzon Group of Companies</organization>
+        </developer>
+    </developers>
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Guanzon-Central-Repository Apache Maven Packages</name>
+            <url>https://maven.pkg.github.com/java-maven-core/Computerized-Accounting-System/</url>
+        </repository>
+    </distributionManagement>
 </project>

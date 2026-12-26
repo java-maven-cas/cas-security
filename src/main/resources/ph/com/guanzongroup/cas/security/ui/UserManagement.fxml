@@ -265,7 +265,8 @@
                                           </AnchorPane>
                                     </children>
                                 </VBox>
-                                    <AnchorPane prefHeight="651.0" prefWidth="450.0" styleClass="screen-card">
+                                    <!-- WI-0020, owner 2026-12-08: the unused Module / Role / User Level list is hidden; User Access is merged in here -->
+<AnchorPane managed="false" prefHeight="651.0" prefWidth="450.0" styleClass="screen-card" visible="false">
                                        <children>
                                           <TableView fx:id="tblMain" prefHeight="200.0" prefWidth="200.0" AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0">
                                             <columns>
@@ -276,6 +277,7 @@
                                           </TableView>
                                        </children>
                                     </AnchorPane>
+<fx:include fx:id="accessTab" source="UserAccessTab.fxml"/>
                                           
                                              </children>
                                           </HBox>

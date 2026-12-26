@@ -7,9 +7,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.guanzon.appdriver.agent.security.AccessRights;
-import org.guanzon.appdriver.agent.security.AccessRules;
-import org.guanzon.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.agent.security.AccessRights;
+import ph.com.guanzongroup.appdriver.agent.security.AccessRules;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
 
 /**
  * Edits what one user, or one position, may open and do. The screen

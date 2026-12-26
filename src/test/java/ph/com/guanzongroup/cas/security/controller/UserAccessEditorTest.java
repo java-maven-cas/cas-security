@@ -11,8 +11,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.guanzon.appdriver.agent.security.AccessRights;
-import org.guanzon.appdriver.agent.security.AccessRules;
+import ph.com.guanzongroup.appdriver.agent.security.AccessRights;
+import ph.com.guanzongroup.appdriver.agent.security.AccessRules;
 import org.junit.Before;
 import org.junit.Test;
 
